@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Észak-Amerika 35 napos körút – Digitális Útikönyv</title>
+<script src="utazas_config.js"></script>
+<style>
+  :root {
+    --primary: #0f4c81;
+    --secondary: #1e6fa8;
+    --accent: #d97706;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --car-btn: #0369a1;
+    --walk-btn: #15803d;
+    --culture-btn: #6d28d9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  header {
+    background: linear-gradient(135deg, #0f4c81 0%, #1d4ed8 100%);
+    color: white;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  header h1 { font-size: 1.55rem; margin-bottom: 0.3rem; }
+  header p { font-size: 0.92rem; opacity: 0.92; }
+
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    background: #0a355c;
+    padding: 0.55rem 0.6rem;
+    gap: 0.45rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  .slider-arrow {
+    background: rgba(255,255,255,0.16);
+    color: white;
+    border: none;
+    width: 36px;
+    height: 46px;
+    border-radius: 8px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .slider-arrow:hover { background: var(--accent); }
+  .day-strip {
+    display: flex;
+    overflow-x: auto;
+    gap: 0.45rem;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    flex: 1;
+    padding: 0.1rem 0;
+  }
+  .day-strip::-webkit-scrollbar { display: none; }
+  .day-pill {
+    background: rgba(255,255,255,0.12);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    padding: 0.42rem 0.85rem;
+    min-width: 82px;
+    text-align: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: 0.18s;
+  }
+  .day-pill:hover { background: rgba(255,255,255,0.25); }
+  .day-pill.active {
+    background: var(--accent);
+    border-color: #fde68a;
+    font-weight: 700;
+  }
+  .day-pill .p-num { font-size: 0.85rem; display: block; }
+  .day-pill .p-date { font-size: 0.72rem; opacity: 0.88; display: block; }
+
+  .container { max-width: 940px; margin: 1.4rem auto; padding: 0 1rem; }
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+  }
+  .day-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.8rem;
+    border-bottom: 2px solid var(--bg);
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+  }
+  .day-title { font-size: 1.3rem; color: var(--primary); font-weight: 700; }
+  .day-date { font-size: 0.9rem; color: var(--muted); margin-top: 0.15rem; }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .action-btn {
+    display: inline-block;
+    color: white;
+    text-decoration: none;
+    padding: 0.48rem 0.9rem;
+    border-radius: 7px;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  .btn-car { background: var(--car-btn); }
+  .btn-walk { background: var(--walk-btn); }
+  .btn-culture { background: var(--culture-btn); }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+  }
+  .info-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.8rem 0.95rem;
+  }
+  .info-box .lbl {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+  .culture-banner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.7rem;
+    background: #f5f3ff;
+    border: 1px solid #ddd6fe;
+    border-left: 4px solid var(--culture-btn);
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 1rem;
+  }
+  .tip-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    font-size: 0.92rem;
+    margin-bottom: 1.1rem;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.55rem 0.7rem;
+    text-align: left;
+  }
+  th { background: #eff6ff; color: var(--primary); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="tripTitle">Észak-Amerika 35 napos körút</h1>
+  <p id="tripSubtitle">Kanada, USA Keleti Part, Sziklás-hegység, Nemzeti Parkok és Kalifornia (1–35. nap)</p>
+</header>
+
+<div class="slider-wrap">
+  <button type="button" class="slider-arrow" onclick="scrollStrip(-260)" title="Balra">‹</button>
+  <div id="dayStrip" class="day-strip"></div>
+  <button type="button" class="slider-arrow" onclick="scrollStrip(260)" title="Jobbra">›</button>
+</div>
+
+<div class="container">
+  <div id="dayCard" class="card"></div>
+</div>
+
+<script>
+const DAYS = [{"day": 1, "route": "Budapest → Toronto", "stay": "Toronto (ON, CA)", "stops": "Toronto belváros", "highlights": "Repülőút és érkezés Torontóba, séta a Harbourfront partján", "tip": "Töltsd ki előre a kanadai eTA engedélyt.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Toronto+Pearson+International+Airport&destination=Downtown+Toronto&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Union+Station,+Toronto&destination=Harbourfront+Centre,+Toronto&travelmode=walking", "walkStops": "Union Station → Harbourfront Centre"}, {"day": 2, "route": "Toronto városnézés", "stay": "Toronto (ON, CA)", "stops": "CN Tower, Distillery District", "highlights": "CN Tower, St. Lawrence Market, Distillery District", "tip": "Ontarióban a kiírt árakra 13% HST adó jön rá.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=CN+Tower,+Toronto&destination=Distillery+District,+Toronto&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=CN+Tower,+Toronto&destination=Distillery+District,+Toronto&waypoints=St.+Lawrence+Market,+Toronto&travelmode=walking", "walkStops": "CN Tower → St. Lawrence Market → Distillery District"}, {"day": 3, "route": "Toronto → Niagara-vízesés", "stay": "Niagara Falls", "stops": "Niagara-on-the-Lake, Horseshoe Falls", "highlights": "Horseshoe Falls, Hornblower hajókirándulás, Clifton Hill", "tip": "A határátlépéshez az USA felé érvényes ESTA szükséges.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Toronto,+ON&destination=Niagara+Falls,+ON&waypoints=Niagara-on-the-Lake,+ON&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Table+Rock+Welcome+Centre,+Niagara+Falls&destination=Rainbow+Bridge,+Niagara+Falls&travelmode=walking", "walkStops": "Table Rock → Horseshoe Falls → Rainbow Bridge"}, {"day": 4, "route": "Niagara → Boston", "stay": "Boston (MA)", "stops": "Útközbeni pihenők", "highlights": "Utazás Massachusettsbe, esti séta a belvárosban", "tip": "Massachusettsben a forgalmi adó 6,25%.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Niagara+Falls,+NY&destination=Boston,+MA&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Boston+Common,+Boston&destination=Quincy+Market,+Boston&travelmode=walking", "walkStops": "Boston Common → Quincy Market"}, {"day": 5, "route": "Boston (Freedom Trail)", "stay": "Boston (MA)", "stops": "Freedom Trail, Cambridge", "highlights": "Freedom Trail, Boston Common, Harvard és MIT negyed", "tip": "A Freedom Trail vörös téglacsíkja végigvezet a főbb pontokon.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Boston,+MA&destination=Harvard+Yard,+Cambridge,+MA&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Boston+Common,+Boston&destination=USS+Constitution,+Boston&waypoints=Faneuil+Hall,+Boston|Old+North+Church,+Boston&travelmode=walking", "walkStops": "Boston Common → Faneuil Hall → Old North Church → USS Constitution"}, {"day": 6, "route": "Boston → New York", "stay": "New York (NY)", "stops": "Providence / New Haven", "highlights": "Utazás New Yorkba, esti séta a Times Square környékén", "tip": "Manhattanben érdemes tömegközlekedéssel mozogni.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Boston,+MA&destination=Manhattan,+New+York,+NY&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Bryant+Park,+New+York&destination=Times+Square,+New+York&travelmode=walking", "walkStops": "Bryant Park → Times Square"}, {"day": 7, "route": "New York – Alsó-Manhattan", "stay": "New York (NY)", "stops": "Szabadság-szobor, Wall Street", "highlights": "Battery Park, Szabadság-szobor komp, Wall Street, 9/11 Memorial", "tip": "A Szabadság-szobor kompjegyet előre foglald le.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Midtown+Manhattan,+NY&destination=Battery+Park,+New+York,+NY&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Battery+Park,+New+York&destination=One+World+Trade+Center,+New+York&waypoints=Wall+Street,+New+York&travelmode=walking", "walkStops": "Battery Park → Wall Street → One World Trade Center"}, {"day": 8, "route": "New York – Midtown", "stay": "New York (NY)", "stops": "Empire State, Grand Central", "highlights": "Empire State Building, Grand Central Terminal, Fifth Avenue", "tip": "New Yorkban a kiírt árakra kb. 8,88% Sales Tax adódik.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Lower+Manhattan,+NY&destination=Midtown+Manhattan,+NY&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Empire+State+Building,+NY&destination=Rockefeller+Center,+NY&waypoints=Grand+Central+Terminal,+NY|St.+Patrick%27s+Cathedral,+NY&travelmode=walking", "walkStops": "Empire State → Grand Central → St. Patrick's → Rockefeller Center"}, {"day": 9, "route": "New York – Central Park és Brooklyn", "stay": "New York (NY)", "stops": "Central Park, Brooklyn Bridge", "highlights": "Central Park séta, séta át a Brooklyn hídon, DUMBO", "tip": "Naplemente előtt a legszebb a panoráma a Brooklyn hídról.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Central+Park,+NY&destination=DUMBO,+Brooklyn,+NY&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Brooklyn+Bridge+City+Hall,+NY&destination=DUMBO,+Brooklyn,+NY&travelmode=walking", "walkStops": "City Hall → Brooklyn Bridge → DUMBO"}, {"day": 10, "route": "New York → Philadelphia", "stay": "Philadelphia (PA)", "stops": "Történelmi negyed", "highlights": "Independence Hall, Liberty Bell, Elfreth's Alley", "tip": "Pennsylvaniában a forgalmi adó 6%.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=New+York,+NY&destination=Philadelphia,+PA&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Independence+Hall,+Philadelphia&destination=Elfreth%27s+Alley,+Philadelphia&waypoints=Liberty+Bell,+Philadelphia&travelmode=walking", "walkStops": "Independence Hall → Liberty Bell → Elfreth's Alley"}, {"day": 11, "route": "Philadelphia → Washington D.C.", "stay": "Washington D.C.", "stops": "Baltimore érintésével", "highlights": "Érkezés az USA fővárosába, esti séta a National Mallon", "tip": "Washington D.C.-ben a forgalmi adó 6%.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Philadelphia,+PA&destination=Washington,+DC&waypoints=Baltimore,+MD&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=United+States+Capitol,+DC&destination=Washington+Monument,+DC&travelmode=walking", "walkStops": "Capitolium → National Mall → Washington Monument"}, {"day": 12, "route": "Washington D.C. – Emlékművek", "stay": "Washington D.C.", "stops": "National Mall, Fehér Ház", "highlights": "Capitolium, Fehér Ház kívülről, Lincoln-emlékmű", "tip": "A Smithsonian múzeumok többsége ingyenesen látogatható.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Downtown+Washington,+DC&destination=Lincoln+Memorial,+DC&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=White+House,+DC&destination=Lincoln+Memorial,+DC&waypoints=Washington+Monument,+DC&travelmode=walking", "walkStops": "Fehér Ház → Washington Monument → Lincoln-emlékmű"}, {"day": 13, "route": "Washington D.C. – Múzeumok és Georgetown", "stay": "Washington D.C.", "stops": "Smithsonian, Georgetown", "highlights": "Air and Space Museum, délutáni séta Georgetownban", "tip": "A népszerűbb Smithsonian-kiállításokra időpontfoglalás kell.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=National+Mall,+DC&destination=Georgetown,+Washington,+DC&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=M+St+NW,+Georgetown,+DC&destination=Georgetown+Waterfront+Park,+DC&travelmode=walking", "walkStops": "M Street → Georgetown Waterfront"}, {"day": 14, "route": "Washington D.C. → Denver (repülés)", "stay": "Denver (CO)", "stops": "Belföldi repülőjárat", "highlights": "Repülés a Sziklás-hegység kapujába, bérautó átvétele", "tip": "Denverben a forgalmi adó kb. 8,81%.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Denver+International+Airport&destination=Downtown+Denver,+CO&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Union+Station,+Denver&destination=16th+Street+Mall,+Denver&travelmode=walking", "walkStops": "Union Station → 16th Street Mall"}, {"day": 15, "route": "Denver és Rocky Mountain NP", "stay": "Estes Park / Denver (CO)", "stops": "Trail Ridge Road, Bear Lake", "highlights": "Rocky Mountain Nemzeti Park panorámaútjai és hegyi tavai", "tip": "A parkban magashegyi időjárásra és időkapus belépésre készülj.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Denver,+CO&destination=Estes+Park,+CO&waypoints=Bear+Lake,+Rocky+Mountain+National+Park&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Bear+Lake+Trailhead,+CO&destination=Dream+Lake,+CO&travelmode=walking", "walkStops": "Bear Lake → Nymph Lake → Dream Lake"}, {"day": 16, "route": "Sziklás-hegység → Moab (Utah)", "stay": "Moab (UT)", "stops": "I-70 hegyi szakasz", "highlights": "Átkelés a Sziklás-hegységen Utah vörös sziklavilágába", "tip": "Utah államban (Moab, Bryce, Zion) kb. 7,25% a forgalmi adó.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Estes+Park,+CO&destination=Moab,+UT&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Main+St,+Moab,+UT&destination=Swanny+City+Park,+Moab,+UT&travelmode=walking", "walkStops": "Moab Main Street séta"}, {"day": 17, "route": "Arches Nemzeti Park", "stay": "Moab (UT)", "stops": "Balanced Rock, Delicate Arch", "highlights": "Természetes kőívek és kilátópontok az Arches parkban", "tip": "Vigyetek sok vizet; a Delicate Arch ösvényen kevés az árnyék.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Moab,+UT&destination=Devils+Garden,+Arches+National+Park&waypoints=Balanced+Rock,+UT|Windows+Section,+UT&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Wolfe+Ranch,+UT&destination=Delicate+Arch,+UT&travelmode=walking", "walkStops": "Wolfe Ranch → Delicate Arch"}, {"day": 18, "route": "Canyonlands NP és Dead Horse Point", "stay": "Moab (UT)", "stops": "Island in the Sky, Mesa Arch", "highlights": "Mély kanyonok és a Colorado-folyó kanyarulata", "tip": "Napkeltekor a Mesa Arch sziklaíve különösen látványos.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Moab,+UT&destination=Grand+View+Point+Overlook,+UT&waypoints=Dead+Horse+Point+State+Park,+UT|Mesa+Arch,+UT&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Mesa+Arch+Trailhead,+UT&destination=Mesa+Arch,+UT&travelmode=walking", "walkStops": "Mesa Arch körtúra"}, {"day": 19, "route": "Moab → Monument Valley", "stay": "Monument Valley / Kayenta", "stops": "Forrest Gump Point", "highlights": "Ikonikus tanúhegyek és sivatagi panorámaút", "tip": "A navahó területen külön belépési szabályok érvényesek.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Moab,+UT&destination=Monument+Valley,+UT&waypoints=Forrest+Gump+Point,+UT&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Monument+Valley+Visitor+Center&destination=Wildcat+Trail,+Monument+Valley&travelmode=walking", "walkStops": "Visitor Center → kilátóterasz"}, {"day": 20, "route": "Monument Valley → Page (Antelope Canyon)", "stay": "Page (AZ)", "stops": "Antelope Canyon, Horseshoe Bend", "highlights": "Vezetett hasadékkanyon-túra és a Horseshoe Bend kanyarulat", "tip": "Az Antelope Canyon túrát hónapokkal előre érdemes lefoglalni; Arizonában kb. 6,90% az adó.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Monument+Valley,+UT&destination=Page,+AZ&waypoints=Antelope+Canyon,+AZ|Horseshoe+Bend,+AZ&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Horseshoe+Bend+Parking,+AZ&destination=Horseshoe+Bend,+AZ&travelmode=walking", "walkStops": "Parkoló → Horseshoe Bend kilátó"}, {"day": 21, "route": "Page → Bryce Canyon NP", "stay": "Bryce Canyon City (UT)", "stops": "Sunrise és Sunset Point", "highlights": "Amfiteátrumszerű vörös sziklatornyok (hoodook)", "tip": "A Bryce Canyon 2400 méter felett fekszik, este hűvös lehet.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Page,+AZ&destination=Bryce+Canyon+National+Park,+UT&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Sunset+Point,+Bryce+Canyon&destination=Sunrise+Point,+Bryce+Canyon&waypoints=Navajo+Loop+Trail,+UT&travelmode=walking", "walkStops": "Sunset Point → Navajo Loop → Sunrise Point"}, {"day": 22, "route": "Bryce Canyon → Zion NP", "stay": "Springdale (UT)", "stops": "Zion–Mount Carmel Highway", "highlights": "Vörös sziklafalak és a Virgin-folyó völgye", "tip": "Főszezonban a Zion kanyonba ingyenes parkbusszal lehet bemenni.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Bryce+Canyon+National+Park,+UT&destination=Springdale,+UT&waypoints=Canyon+Overlook+Trail,+UT&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Temple+of+Sinawava,+UT&destination=Riverside+Walk,+Zion&travelmode=walking", "walkStops": "Temple of Sinawava → Riverside Walk"}, {"day": 23, "route": "Zion → Grand Canyon (South Rim)", "stay": "Grand Canyon Village (AZ)", "stops": "Desert View Watchtower", "highlights": "A Grand Canyon déli peremének főbb kilátópontjai", "tip": "A nemzeti park bérlet (America the Beautiful) több parknál megtérül.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Springdale,+UT&destination=Grand+Canyon+Village,+AZ&waypoints=Desert+View+Watchtower,+AZ&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Mather+Point,+AZ&destination=Yavapai+Point,+AZ&travelmode=walking", "walkStops": "Mather Point → Rim Trail → Yavapai Point"}, {"day": 24, "route": "Grand Canyon → Las Vegas", "stay": "Las Vegas (NV)", "stops": "Route 66 (Seligman), Hoover-gát", "highlights": "Történelmi 66-os út, Hoover-gát és érkezés a Strip-re", "tip": "Nevadában (Las Vegas) kb. 8,38% a forgalmi adó.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Grand+Canyon+Village,+AZ&destination=Las+Vegas+Strip,+NV&waypoints=Seligman,+AZ|Hoover+Dam,+NV&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Bellagio+Fountains,+Las+Vegas&destination=The+Venetian,+Las+Vegas&travelmode=walking", "walkStops": "Bellagio szökőkút → The Venetian"}, {"day": 25, "route": "Las Vegas pihenő- és városnéző nap", "stay": "Las Vegas (NV)", "stops": "Strip tematikus szállodák, Fremont St.", "highlights": "Bellagio botanikus kert, tematikus hotelek, Fremont Street", "tip": "Napközben a hőség miatt érdemes belső átjárókon közlekedni.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Las+Vegas+Strip,+NV&destination=Fremont+Street+Experience,+Las+Vegas&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Luxor,+Las+Vegas&destination=Bellagio,+Las+Vegas&travelmode=walking", "walkStops": "Luxor → Aria → Bellagio"}, {"day": 26, "route": "Las Vegas → Death Valley NP", "stay": "Lone Pine / Bishop (CA)", "stops": "Zabriskie Point, Badwater Basin", "highlights": "Átkelés a Halál-völgyön Észak-Amerika legmélyebb pontja mellett", "tip": "Indulás előtt tankoljatok tele és vigyetek tartalék ivóvizet.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Las+Vegas,+NV&destination=Lone+Pine,+CA&waypoints=Zabriskie+Point,+CA|Badwater+Basin,+CA&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Badwater+Basin+Parking,+CA&destination=Badwater+Basin,+CA&travelmode=walking", "walkStops": "Badwater sómező rövid séta"}, {"day": 27, "route": "Sierra Nevada → Yosemite NP", "stay": "Yosemite környéke (CA)", "stops": "Tioga Pass, Tuolumne Meadows", "highlights": "Átkelés a Sierra Nevada hágóján a Yosemite-völgybe", "tip": "Ellenőrizzétek előre a Tioga Pass járhatóságát és a parkbelépési szabályokat.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Lone+Pine,+CA&destination=Yosemite+Valley,+CA&waypoints=Tuolumne+Meadows,+CA&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Tunnel+View,+CA&destination=Bridalveil+Fall,+CA&travelmode=walking", "walkStops": "Tunnel View → Bridalveil Fall"}, {"day": 28, "route": "Yosemite-völgy látnivalói", "stay": "Yosemite környéke (CA)", "stops": "El Capitan, Half Dome, vízesések", "highlights": "Yosemite Falls, El Capitan rét, Cook's Meadow", "tip": "A völgyben az ingyenes buszjáratokkal könnyű mozogni.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Yosemite+Valley+Visitor+Center&destination=Glacier+Point,+CA&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Lower+Yosemite+Fall+Trailhead&destination=Lower+Yosemite+Fall,+CA&travelmode=walking", "walkStops": "Cook's Meadow → Lower Yosemite Fall"}, {"day": 29, "route": "Yosemite → San Francisco", "stay": "San Francisco (CA)", "stops": "Bay Bridge érkezés", "highlights": "Utazás a csendes-óceáni partvidékre, esti séta a kikötőben", "tip": "San Franciscóban kb. 8,63% a forgalmi adó; ne hagyjatok értéket az autóban.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Yosemite+Valley,+CA&destination=San+Francisco,+CA&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Ferry+Building,+San+Francisco&destination=Pier+39,+San+Francisco&travelmode=walking", "walkStops": "Ferry Building → Embarcadero → Pier 39"}, {"day": 30, "route": "San Francisco – Golden Gate és Alcatraz", "stay": "San Francisco (CA)", "stops": "Golden Gate híd, Alcatraz, Lombard St.", "highlights": "Golden Gate kilátók, Alcatraz komptúra, Fisherman's Wharf", "tip": "Az Alcatraz jegyet érdemes hetekkel előre lefoglalni.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Fisherman%27s+Wharf,+SF&destination=Golden+Gate+Bridge+Welcome+Center,+SF&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Pier+33,+San+Francisco&destination=Lombard+Street,+San+Francisco&waypoints=Fisherman%27s+Wharf,+SF&travelmode=walking", "walkStops": "Pier 33 → Fisherman's Wharf → Lombard Street"}, {"day": 31, "route": "San Francisco → Monterey / Carmel (Highway 1)", "stay": "Monterey (CA)", "stops": "Half Moon Bay, 17-Mile Drive", "highlights": "Csendes-óceáni partvidék, Monterey kikötő, Carmel-by-the-Sea", "tip": "A part mentén nyáron is hűvös, szeles idő lehet.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=San+Francisco,+CA&destination=Monterey,+CA&waypoints=Half+Moon+Bay,+CA|Carmel-by-the-Sea,+CA&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Cannery+Row,+Monterey&destination=Old+Fisherman%27s+Wharf,+Monterey&travelmode=walking", "walkStops": "Cannery Row → Old Fisherman's Wharf"}, {"day": 32, "route": "Highway 1 (Big Sur) → Santa Barbara", "stay": "Santa Barbara (CA)", "stops": "Bixby Creek híd, Big Sur", "highlights": "Panorámaút a sziklás óceánparton dél felé", "tip": "Indulás előtt nézzétek meg a Highway 1 aktuális útlezárásait.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Monterey,+CA&destination=Santa+Barbara,+CA&waypoints=Bixby+Creek+Bridge,+CA&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=State+St,+Santa+Barbara&destination=Stearns+Wharf,+Santa+Barbara&travelmode=walking", "walkStops": "State Street → Stearns Wharf"}, {"day": 33, "route": "Santa Barbara → Los Angeles", "stay": "Los Angeles (CA)", "stops": "Malibu, Santa Monica Pier", "highlights": "Malibu tengerpart, Santa Monica móló, Venice Beach", "tip": "Los Angelesben kb. 9,50% a forgalmi adó.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Santa+Barbara,+CA&destination=Los+Angeles,+CA&waypoints=Malibu,+CA|Santa+Monica+Pier,+CA&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Santa+Monica+Pier,+CA&destination=Venice+Beach+Boardwalk,+CA&travelmode=walking", "walkStops": "Santa Monica Pier → Venice Beach"}, {"day": 34, "route": "Los Angeles – Hollywood és Griffith", "stay": "Los Angeles (CA)", "stops": "Hollywood Blvd, Beverly Hills, Griffith", "highlights": "Walk of Fame, Rodeo Drive, naplemente a Griffith Obszervatóriumnál", "tip": "A Griffith-hegyen a parkolás délután gyorsan megtelik.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Hollywood+Walk+of+Fame,+LA&destination=Griffith+Observatory,+LA&waypoints=Rodeo+Drive,+Beverly+Hills&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Dolby+Theatre,+Hollywood&destination=TCL+Chinese+Theatre,+Hollywood&travelmode=walking", "walkStops": "Dolby Theatre → TCL Chinese Theatre"}, {"day": 35, "route": "Los Angeles → Budapest (hazautazás)", "stay": "Hazautazás", "stops": "LAX repülőtér", "highlights": "Bérautó leadása, hazarepülés Budapestre", "tip": "Hagyjatok bőséges időt a LA-i forgalomra és a bérautó leadására.", "carUrl": "https://www.google.com/maps/dir/?api=1&origin=Downtown+Los+Angeles,+CA&destination=Los+Angeles+International+Airport&travelmode=driving", "walkUrl": "https://www.google.com/maps/dir/?api=1&origin=Tom+Bradley+International+Terminal,+LAX&destination=LAX+Theme+Building&travelmode=walking", "walkStops": "LAX terminál séta"}];
+let currentDay = 1;
+
+function getStartDate() {
+  const cfg = window.UTAZAS_CONFIG || {};
+  return cfg.indulasDatum || "2027-07-01";
+}
+
+function computeDate(offset) {
+  const parts = getStartDate().split("-");
+  const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  dt.setDate(dt.getDate() + offset);
+  return dt;
+}
+
+function fmtShort(dt) {
+  return String(dt.getMonth() + 1).padStart(2, "0") + "." + String(dt.getDate()).padStart(2, "0") + ".";
+}
+
+function fmtFull(dt) {
+  const months = ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"];
+  const weekdays = ["vasárnap", "hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat"];
+  return dt.getFullYear() + ". " + months[dt.getMonth()] + " " + String(dt.getDate()).padStart(2, "0") + ". (" + weekdays[dt.getDay()] + ")";
+}
+
+function scrollStrip(dx) {
+  document.getElementById("dayStrip").scrollBy({ left: dx, behavior: "smooth" });
+}
+
+function renderStrip() {
+  const strip = document.getElementById("dayStrip");
+  strip.innerHTML = "";
+  DAYS.forEach(d => {
+    const dt = computeDate(d.day - 1);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "day-pill" + (d.day === currentDay ? " active" : "");
+    btn.onclick = () => selectDay(d.day);
+    btn.innerHTML = `<span class="p-num">${d.day}. nap</span><span class="p-date">${fmtShort(dt)}</span>`;
+    strip.appendChild(btn);
+  });
+}
+
+function selectDay(dayNum) {
+  currentDay = dayNum;
+  renderStrip();
+  const pills = document.querySelectorAll(".day-pill");
+  if (pills[dayNum - 1]) {
+    pills[dayNum - 1].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }
+  const d = DAYS.find(x => x.day === dayNum) || DAYS[0];
+  const fullDate = fmtFull(computeDate(d.day - 1));
+  document.getElementById("dayCard").innerHTML = `
+    <div class="day-header">
+      <div>
+        <div class="day-title">${d.day}. nap: ${d.route}</div>
+        <div class="day-date">${fullDate}</div>
+      </div>
+      <div class="btn-group">
+        <a href="${d.carUrl}" target="_blank" rel="noopener" class="action-btn btn-car">Autós útvonal</a>
+        <a href="${d.walkUrl}" target="_blank" rel="noopener" class="action-btn btn-walk">Gyalogos séta</a>
+        <a href="${d.day}nap.html" class="action-btn btn-culture">Kulturális leírás (${d.day}nap.html)</a>
+      </div>
+    </div>
+    <div class="info-grid">
+      <div class="info-box"><div class="lbl">Szálláshely</div><div>${d.stay}</div></div>
+      <div class="info-box"><div class="lbl">Útközbeni megállók</div><div>${d.stops}</div></div>
+      <div class="info-box"><div class="lbl">Fő látnivalók</div><div>${d.highlights}</div></div>
+    </div>
+    <div class="culture-banner">
+      <div><strong>Gyalogos városnéző útvonal megállói:</strong> ${d.walkStops}</div>
+      <a href="${d.day}nap.html" class="action-btn btn-culture">A nap kulturális leírása (${d.day}nap.html) →</a>
+    </div>
+    <div class="tip-box"><strong>Helyi gyakorlati tipp:</strong> ${d.tip}</div>
+    <table>
+      <thead>
+        <tr><th>Idősáv</th><th>Program</th><th>Helyszín</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>08:30 – 12:00</td><td>Utazás / délelőtti program</td><td>${d.stops}</td></tr>
+        <tr><td>12:00 – 17:00</td><td>Fő látnivalók megtekintése</td><td>${d.highlights}</td></tr>
+        <tr><td>17:00 – 20:30</td><td>Érkezés, vacsora, esti séta</td><td>${d.stay}</td></tr>
+      </tbody>
+    </table>
+  `;
+}
+
+window.onload = function() {
+  const cfg = window.UTAZAS_CONFIG || {};
+  if (cfg.utazasNeve) document.getElementById("tripTitle").textContent = cfg.utazasNeve;
+  if (cfg.alcim) document.getElementById("tripSubtitle").textContent = cfg.alcim;
+  selectDay(1);
+};
+</script>
+</body>
+</html>
